@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>After School Tuition Lessons</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body>
+
+    <div id="app">
+
+        <h1>After School Tuition Lessons</h1>
+
+        <div v-for="lesson in lessons">
+
+            <h2>{{ lesson.subject }}</h2>
+
+            <p>Location: {{ lesson.location }}</p>
+
+            <p>Price: £{{ lesson.price }}</p>
+
+            <p>Spaces: {{ lesson.spaces }}</p>
+
+        </div>
+
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+
+            data() {
+                return {
+
+                    lessons: [
+                        {
+                            subject: "Maths",
+                            location: "Hendon",
+                            price: 40,
+                            spaces: 10
+                        },
+                        {
+                            subject: "English",
+                            location: "Ealing",
+                            price: 32,
+                            spaces: 9
+                        }
+                    ]
+
+                };
+            }
+
+        }).mount('#app');
+    </script>
+
+</body>
+
+</html>
