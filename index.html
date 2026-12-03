@@ -13,6 +13,7 @@
 
         <h1>After School Tuition Lessons</h1>
 
+        <!-- Displaying the lesson list using v-for -->
         <div v-for="lesson in lessons">
 
             <h2>{{ lesson.subject }}</h2>
@@ -29,25 +30,23 @@
 
     <script>
         const { createApp } = Vue;
-
         createApp({
 
             data() {
                 return {
 
+                    // Lesson data (minimum 10 lessons)
                     lessons: [
-                        {
-                            subject: "Maths",
-                            location: "Hendon",
-                            price: 40,
-                            spaces: 10
-                        },
-                        {
-                            subject: "English",
-                            location: "Ealing",
-                            price: 32,
-                            spaces: 9
-                        }
+                        { subject: "Maths", location: "Hendon", price: 40, spaces: 10 },
+                        { subject: "English", location: "Ealing", price: 32, spaces: 9 },
+                        { subject: "Science", location: "Brent Cross", price: 28, spaces: 5 },
+                        { subject: "Media Studies", location: "Slough", price: 30, spaces: 5 },
+                        { subject: "Art", location: "Dollis Hill", price: 35, spaces: 8 },
+                        { subject: "Music", location: "Enfield", price: 20, spaces: 5 },
+                        { subject: "History", location: "Brent Cross", price: 37, spaces: 7 },
+                        { subject: "Computer Science", location: "Wembley", price: 45, spaces: 5 },
+                        { subject: "Sociology", location: "Kingsbury", price: 35, spaces: 6 },
+                        { subject: "Geography", location: "Mill Hill", price: 40, spaces: 5 }
                     ]
 
                 };
