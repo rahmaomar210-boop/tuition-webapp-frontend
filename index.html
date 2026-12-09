@@ -14,51 +14,52 @@
 
         <h1>After School Tuition Lessons</h1>
 
-        <!-- Displaying the lesson list using v-for -->
-        <div v-for="lesson in lessons">
+        <div class="lesson-grid">
 
-            <h2>{{ lesson.subject }}</h2>
+            <!-- Displaying the lesson list using v-for -->
+            <div class="lesson-card" v-for="lesson in lessons">
 
-            <p>Location: {{ lesson.location }}</p>
+                <h2>{{ lesson.subject }}</h2>
 
-            <p>Price: £{{ lesson.price }}</p>
+                <p>Location: {{ lesson.location }}</p>
 
-            <p>Spaces: {{ lesson.spaces }}</p>
+                <p>Price: £{{ lesson.price }}</p>
 
-            <!-- Displaying lesson image -->
-            <img :src="lesson.image" :alt="lesson.subject" width="200">
+                <p>Spaces: {{ lesson.spaces }}</p>
 
+                <!-- Displaying lesson image -->
+                <img :src="lesson.image" :alt="lesson.subject" width="200">
+
+            </div>
         </div>
 
-    </div>
+        <script>
+            const { createApp } = Vue;
 
-    <script>
-        const { createApp } = Vue;
+            createApp({
 
-        createApp({
+                data() {
+                    return {
 
-            data() {
-                return {
+                        // Lesson data (minimum 10 lessons with images)
+                        lessons: [
+                            { subject: "Maths", location: "Hendon", price: 40, spaces: 10, image: "images/maths.jpg" },
+                            { subject: "English", location: "Ealing", price: 32, spaces: 9, image: "images/english.jpg" },
+                            { subject: "Science", location: "Brent Cross", price: 28, spaces: 5, image: "images/science.jpg" },
+                            { subject: "Media Studies", location: "Slough", price: 30, spaces: 5, image: "images/mediastudies.jpg" },
+                            { subject: "Art", location: "Dollis Hill", price: 35, spaces: 8, image: "images/art.jpg" },
+                            { subject: "Music", location: "Enfield", price: 20, spaces: 5, image: "images/music.jpg" },
+                            { subject: "History", location: "Brent Cross", price: 37, spaces: 7, image: "images/history.jpg" },
+                            { subject: "Computer Science", location: "Wembley", price: 45, spaces: 5, image: "images/csimage.jpg" },
+                            { subject: "Sociology", location: "Kingsbury", price: 35, spaces: 6, image: "images/sociology.jpg" },
+                            { subject: "Geography", location: "Mill Hill", price: 40, spaces: 5, image: "images/geo.jpg" }
+                        ]
 
-                    // Lesson data (minimum 10 lessons with images)
-                    lessons: [
-                        { subject: "Maths", location: "Hendon", price: 40, spaces: 10, image: "images/maths.jpg" },
-                        { subject: "English", location: "Ealing", price: 32, spaces: 9, image: "images/english.jpg" },
-                        { subject: "Science", location: "Brent Cross", price: 28, spaces: 5, image: "images/science.jpg" },
-                        { subject: "Media Studies", location: "Slough", price: 30, spaces: 5, image: "images/mediastudies.jpg" },
-                        { subject: "Art", location: "Dollis Hill", price: 35, spaces: 8, image: "images/art.jpg" },
-                        { subject: "Music", location: "Enfield", price: 20, spaces: 5, image: "images/music.jpg" },
-                        { subject: "History", location: "Brent Cross", price: 37, spaces: 7, image: "images/history.jpg" },
-                        { subject: "Computer Science", location: "Wembley", price: 45, spaces: 5, image: "images/csimage.jpg" },
-                        { subject: "Sociology", location: "Kingsbury", price: 35, spaces: 6, image: "images/sociology.jpg" },
-                        { subject: "Geography", location: "Mill Hill", price: 40, spaces: 5, image: "images/geo.jpg" }
-                    ]
+                    };
+                }
 
-                };
-            }
-
-        }).mount('#app');
-    </script>
+            }).mount('#app');
+        </script>
 
 </body>
 
