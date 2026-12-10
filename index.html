@@ -3,8 +3,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>After School Tuition Lessons</title>
+    <title>After School Tuition Lessons </title>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -12,129 +15,218 @@
 
     <div id="app">
 
-        <h1>After School Tuition Lessons</h1>
-        <button @click="showLessons = !showLessons">
-            Checkout
+        <!-- Shopping cart button (it can only can be enabled when the cart has items) -->
+        <button @click="toggleCheckout" :disabled="showLessons && cartItemCount === 0">
+            Checkout ({{ cartItemCount }})
         </button>
 
-        <div v-if="showLessons">
 
-            <p>Total lessons selected: {{ cart.length }}</p>
+        <main>
 
-            <h2>Shopping Cart</h2>
+            <!-- Lessons page -->
+            <div v-if="showLessons">
 
-            <ul>
-                <li v-for="item in cart">
-                    {{ item.subject }}
+                <h1>After School Tuition</h1>
 
-                    <button @click="removeFromCart(item)">
-                        Remove
-                    </button>
-                </li>
-            </ul>
+                <!-- Sorting controls -->
+                <div class="sorting-controls">
+                    <label>Sort by:</label>
+                    <select v-model="sortAttribute">
+                        <option value="subject">Subject</option>
+                        <option value="location">Location</option>
+                        <option value="price">Price</option>
+                        <option value="spaces">Spaces</option>
+                    </select>
+
+                    <label>Order:</label>
+                    <select v-model="sortOrder">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
+                </div>
 
 
-            <div class="lesson-grid">
 
-                <!-- Displaying the lesson list using v-for -->
-                <div class="lesson-card" v-for="lesson in lessons">
+                <!-- Using v-for. for displaying lesson list -->
+                <div class="lesson-grid">
 
-                    <h2>{{ lesson.subject }}</h2>
+                    <div v-for="lesson in sortedLessons" class="lesson-card">
 
-                    <p>Location: {{ lesson.location }}</p>
+                        <h2>{{ lesson.subject }}</h2>
+                        <p>Location: {{ lesson.location }}</p>
+                        <p>Price: £{{ lesson.price }}</p>
+                        <p>Spaces: {{ lesson.spaces }}</p>
 
-                    <p>Price: £{{ lesson.price }}</p>
+                        <img :src="lesson.image" :alt="lesson.subject" width="200">
 
-                    <p>Spaces: {{ lesson.spaces }}</p>
+                        <button @click="addToCart(lesson)" :disabled="lesson.spaces === 0">
+                            Add to cart
+                        </button>
 
-                    <!-- Displaying lesson image -->
-                    <img :src="lesson.image" :alt="lesson.subject" width="200">
-
-                    <!-- Shopping cart button -->
-                    <button @click="addToCart(lesson)" :disabled="lesson.spaces === 0">
-                        Add to cart
-                    </button>
+                    </div>
 
                 </div>
 
             </div>
+            <!-- Checkout page (part of the cart page) -->
+            <div v-else>
+                <h1>Checkout Page</h1>
 
-        </div>
+                <p>You have {{ cartItemCount }} lessons in your cart.</p>
 
-        <div v-else>
+                <!-- Viewing the cart items -->
+                <ul>
+                    <li v-for="item in cart">
+                        {{ item.subject }} — £{{ item.price }}
+                        <button @click="removeFromCart(item)">Remove</button>
+                    </li>
+                </ul>
 
-            <h2>Checkout Page</h2>
+                <p>Total: £{{ cartTotal }}</p>
 
+                <!-- Name and phone (v-model, validatiin) -->
+                <label>Name:</label>
+                <input v-model="checkoutName">
 
-            <ul>
-                <li v-for="item in cart">
-                    {{ item.subject }}
+                <label>Phone:</label>
+                <input v-model="checkoutPhone">
 
-                    <button @click="removeFromCart(item)">
-                        Remove
-                    </button>
+                <!-- Checkout button (always can see it, only enabled when valid) -->
+                <button @click="submitOrder" :disabled="!canCheckout">
+                    Submit Order
+                </button>
 
-                </li>
-            </ul>
+                <!-- OPTIONAL until i put in backend it shows validation feedback -->
+                <p v-if="checkoutName && !isNameValid">
+                    The name must contain letters only.
+                </p>
+                <p v-if="checkoutPhone && !isPhoneValid">
+                    The phone number must contain numbers only.
+                </p>
 
-            <p>Total lessons selected: {{ cart.length }}</p>
-        </div>
+            </div>
 
-        <script>
-            const { createApp } = Vue;
+        </main>
 
-            createApp({
+    </div>
 
-                data() {
-                    return {
+    <script type="module">
+        const { createApp } = Vue;
 
-                        // Lesson data (minimum 10 lessons with images)
-                        lessons: [
-                            { subject: "Maths", location: "Hendon", price: 40, spaces: 10, image: "images/maths.jpg" },
-                            { subject: "English", location: "Ealing", price: 32, spaces: 9, image: "images/english.jpg" },
-                            { subject: "Science", location: "Brent Cross", price: 28, spaces: 5, image: "images/science.jpg" },
-                            { subject: "Media Studies", location: "Slough", price: 30, spaces: 5, image: "images/mediastudies.jpg" },
-                            { subject: "Art", location: "Dollis Hill", price: 35, spaces: 8, image: "images/art.jpg" },
-                            { subject: "Music", location: "Enfield", price: 20, spaces: 5, image: "images/music.jpg" },
-                            { subject: "History", location: "Brent Cross", price: 37, spaces: 7, image: "images/history.jpg" },
-                            { subject: "Computer Science", location: "Wembley", price: 45, spaces: 5, image: "images/csimage.jpg" },
-                            { subject: "Sociology", location: "Kingsbury", price: 35, spaces: 6, image: "images/sociology.jpg" },
-                            { subject: "Geography", location: "Mill Hill", price: 40, spaces: 5, image: "images/geo.jpg" }
-                        ],
+        createApp({
+            data() {
+                return {
 
-                        // Shopping cart
-                        cart: [],
+                    // Toggles page
+                    showLessons: true,
 
-                        showLessons: true,
+                    // Checkout form
+                    checkoutName: "",
+                    checkoutPhone: "",
 
-                    };
+                    // Sorting 
+                    sortAttribute: "subject",
+                    sortOrder: "asc",
+
+                    // Lessons (min 10 lessons, each with min 5 spaces and an image)
+                    lessons: [
+                        { id: 1, subject: "Maths", location: "Hendon", price: 40, spaces: 10, image: "images/maths.jpg" },
+                        { id: 2, subject: "English", location: "Ealing", price: 32, spaces: 9, image: "images/english.jpg" },
+                        { id: 3, subject: "Science", location: "Brent Cross", price: 28, spaces: 5, image: "images/science.jpg" },
+                        { id: 4, subject: "Media Studies", location: "Slough", price: 30, spaces: 5, image: "images/mediastudies.jpg" },
+                        { id: 5, subject: "Art", location: "Dollis Hill", price: 35, spaces: 8, image: "images/art.jpg" },
+                        { id: 6, subject: "Music", location: "Enfield", price: 20, spaces: 5, image: "images/music.jpg" },
+                        { id: 7, subject: "History", location: "Brent Cross", price: 37, spaces: 7, image: "images/history.jpg" },
+                        { id: 8, subject: "Computer Science", location: "Wembley", price: 45, spaces: 5, image: "images/csimage.jpg" },
+                        { id: 9, subject: "Sociology", location: "Kingsbury", price: 35, spaces: 6, image: "images/sociology.jpg" },
+                        { id: 10, subject: "Geography", location: "Mill Hill", price: 40, spaces: 5, image: "images/geo.jpg" }
+                    ],
+
+                    // Array for cart
+                    cart: []
+                }
+            },
+
+            computed: {
+
+                // Number of items in the cart
+                cartItemCount() {
+                    return this.cart.length;
                 },
 
-                methods: {
+                // Pricing
+                cartTotal() {
+                    return this.cart.reduce((sum, item) => sum + item.price, 0);
+                },
 
-                    addToCart(lesson) {
+                // Sorting (subject/location/price/spaces + ascending/descending)
+                sortedLessons() {
+                    let sorted = [...this.lessons];
 
-                        if (lesson.spaces > 0) {
-                            lesson.spaces--;
-                            this.cart.push(lesson);
-                        }
-                    },
+                    sorted.sort((a, b) => {
+                        let attr = this.sortAttribute;
 
+                        if (a[attr] > b[attr]) return this.sortOrder === "asc" ? 1 : -1;
+                        if (a[attr] < b[attr]) return this.sortOrder === "asc" ? -1 : 1;
+                        return 0;
+                    });
 
-                    removeFromCart(item) {
+                    return sorted;
+                },
 
-                        const index = this.cart.indexOf(item);
+                // Name validation (letters only)
+                isNameValid() {
+                    return /^[A-Za-z\s]+$/.test(this.checkoutName);
+                },
 
-                        if (index > -1) {
-                            this.cart.splice(index, 1);
-                            item.spaces++;
-                        }
+                // Phone validation (numbers only)
+                isPhoneValid() {
+                    return /^[0-9]+$/.test(this.checkoutPhone);
+                },
+
+                // Can checkout (only if valid name + valid phone + cart not empty)
+                canCheckout() {
+                    return this.cartItemCount > 0 && this.isNameValid && this.isPhoneValid;
+                }
+            },
+
+            methods: {
+
+                // Adding to cart (reduces spaces by 1)
+                addToCart(lesson) {
+                    if (lesson.spaces > 0) {
+                        lesson.spaces--;
+                        this.cart.push(lesson);
                     }
-
                 },
+
+                // Remove from cart (adds space back)
+                removeFromCart(item) {
+                    const index = this.cart.indexOf(item);
+                    if (index > -1) {
+                        this.cart.splice(index, 1);
+                        item.spaces++;
+                    }
+                },
+
+                // Toggles between lessons and checkout page
+                toggleCheckout() {
+                    // Only block navigation to checkout when the cart is empty
+                    if (this.showLessons && this.cartItemCount === 0) return;
+
+                    this.showLessons = !this.showLessons;
+                },
+                // Submitting order (shows confirmation message)
+                submitOrder() {
+                    if (this.canCheckout) {
+                        alert("Order submitted!"); // confirmation message
+                        // later id send to backend etc.
+                    }
+                }
             }
-            ).mount('#app');
-        </script>
+
+        }).mount('#app');
+    </script>
 
 </body>
 
