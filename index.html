@@ -26,6 +26,10 @@
             <ul>
                 <li v-for="item in cart">
                     {{ item.subject }}
+
+                    <button @click="removeFromCart(item)">
+                        Remove
+                    </button>
                 </li>
             </ul>
 
@@ -47,7 +51,7 @@
                     <img :src="lesson.image" :alt="lesson.subject" width="200">
 
                     <!-- Shopping cart button -->
-                    <button @click="addToCart(lesson)">
+                    <button @click="addToCart(lesson)" :disabled="lesson.spaces === 0">
                         Add to cart
                     </button>
 
@@ -61,8 +65,19 @@
 
             <h2>Checkout Page</h2>
 
-            <p>You have {{ cart.length }} lessons in your cart.</p>
 
+            <ul>
+                <li v-for="item in cart">
+                    {{ item.subject }}
+
+                    <button @click="removeFromCart(item)">
+                        Remove
+                    </button>
+
+                </li>
+            </ul>
+
+            <p>Total lessons selected: {{ cart.length }}</p>
         </div>
 
         <script>
@@ -98,14 +113,27 @@
                 methods: {
 
                     addToCart(lesson) {
-                        this.cart.push(lesson);
+
+                        if (lesson.spaces > 0) {
+                            lesson.spaces--;
+                            this.cart.push(lesson);
+                        }
+                    },
+
+
+                    removeFromCart(item) {
+
+                        const index = this.cart.indexOf(item);
+
+                        if (index > -1) {
+                            this.cart.splice(index, 1);
+                            item.spaces++;
+                        }
                     }
 
-                }
-
-
-
-            }).mount('#app');
+                },
+            }
+            ).mount('#app');
         </script>
 
 </body>
