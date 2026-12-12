@@ -190,39 +190,56 @@
                 }
             },
 
+            // Loading lesson data when page opens
+            mounted() {
+                this.fetchLessons();
+            },
+
             methods: {
 
-                // Adding to cart (reduces spaces by 1)
-                addToCart(lesson) {
-                    if (lesson.spaces > 0) {
-                        lesson.spaces--;
-                        this.cart.push(lesson);
-                    }
+
+                // Fetching lessons from the backend API
+                async fetchLessons() {
+
+                    const response = await fetch(
+                        "https://tuition-webapp-backend-m01044772.onrender.com/lessons"
+                    );
+
+                    this.lessons = await response.json();
+
                 },
 
-                // Remove from cart (adds space back)
-                removeFromCart(item) {
-                    const index = this.cart.indexOf(item);
-                    if (index > -1) {
-                        this.cart.splice(index, 1);
-                        item.spaces++;
-                    }
+            // Adding to cart (reduces spaces by 1)
+            addToCart(lesson) {
+            if(lesson.spaces > 0) {
+            lesson.spaces--;
+            this.cart.push(lesson);
+        }
                 },
 
-                // Toggles between lessons and checkout page
-                toggleCheckout() {
-                    // Only block navigation to checkout when the cart is empty
-                    if (this.showLessons && this.cartItemCount === 0) return;
+        // Remove from cart (adds space back)
+        removeFromCart(item) {
+            const index = this.cart.indexOf(item);
+            if (index > -1) {
+                this.cart.splice(index, 1);
+                item.spaces++;
+            }
+        },
 
-                    this.showLessons = !this.showLessons;
-                },
-                // Submitting order (shows confirmation message)
-                submitOrder() {
-                    if (this.canCheckout) {
-                        alert("Order submitted!"); // confirmation message
-                        // later id send to backend etc.
-                    }
-                }
+        // Toggles between lessons and checkout page
+        toggleCheckout() {
+            // Only block navigation to checkout when the cart is empty
+            if (this.showLessons && this.cartItemCount === 0) return;
+
+            this.showLessons = !this.showLessons;
+        },
+        // Submitting order (shows confirmation message)
+        submitOrder() {
+            if (this.canCheckout) {
+                alert("Order submitted!"); // confirmation message
+                // later id send to backend etc.
+            }
+        }
             }
 
         }).mount('#app');
