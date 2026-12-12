@@ -57,7 +57,10 @@
                         <p>Price: £{{ lesson.price }}</p>
                         <p>Spaces: {{ lesson.spaces }}</p>
 
-                        <img :src="lesson.image" :alt="lesson.subject" width="200">
+                        <!-- Images -->
+
+                        <img :src="'https://tuition-webapp-backend-m01044772.onrender.com/images/' + lesson.image"
+                            :alt="lesson.subject">
 
                         <button @click="addToCart(lesson)" :disabled="lesson.spaces === 0">
                             Add to cart
